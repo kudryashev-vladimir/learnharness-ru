@@ -51,7 +51,8 @@ import type {
 	SlotPins,
 } from "../core/contracts/models.ts";
 import type { EffectiveModelSpec, EffectiveSlot } from "../core/settings-resolution.ts";
-import { AUTH_PROVIDER_KEYS, CUSTOM_PROVIDER } from "../core/auth-keys.ts";
+import { AUTH_PROVIDER_KEYS, CUSTOM_PROVIDER, OLLAMA_CLOUD_PROVIDER } from "../core/auth-keys.ts";
+import { ollamaCloudAvailable } from "./ollama-cloud.ts";
 import { claudeCodeAvailable } from "./claude-code-config.ts";
 import { CLAUDE_CODE_PROVIDER } from "../agent/claude-code/constants.ts";
 import {
@@ -163,6 +164,9 @@ export function catalogProviders(): CatalogProvider[] {
 		...(customProviderUsable(effectiveSettings().customProvider)
 			? [{ id: CUSTOM_PROVIDER.id, envVar: CUSTOM_PROVIDER.envVar, keyPresent: customProviderAvailable() }]
 			: []),
+		// Ollama Cloud: a keyed provider, registered by src/server/ollama-cloud.ts
+		// once the key exists and discovery has succeeded.
+		{ id: OLLAMA_CLOUD_PROVIDER.id, envVar: OLLAMA_CLOUD_PROVIDER.envVar, keyPresent: keyValue(OLLAMA_CLOUD_PROVIDER.envVar) !== undefined && ollamaCloudAvailable() },
 	]).sort((a, b) => a.id.localeCompare(b.id));
 }
 
@@ -171,6 +175,15 @@ export function catalogProviders(): CatalogProvider[] {
  *  Keys page is the discovery surface, same discipline as search). */
 function keyedProviderIds(): Set<string> {
 	return new Set(catalogProviders().filter((p) => p.keyPresent).map((p) => p.id));
+}
+
+/** Providers without per-token pricing in the picker: Claude Code bills
+ *  outside the app, the custom endpoint's pricing is unknown, and an
+ *  Ollama Cloud model with an empty models.dev cost row is plan-billed. */
+function unpricedModel(model: Model<Api>): boolean {
+	if (model.provider === CLAUDE_CODE_PROVIDER || model.provider === CUSTOM_PROVIDER.id) return true;
+	if (model.provider !== OLLAMA_CLOUD_PROVIDER.id) return false;
+	return model.cost.input === 0 && model.cost.output === 0 && model.cost.cacheRead === 0 && model.cost.cacheWrite === 0;
 }
 
 /** Project one catalog model to the client DTO. */
@@ -182,7 +195,7 @@ export function toModelDto(model: Model<Api>): ModelDto {
 		reasoning: model.reasoning,
 		input: [...model.input],
 		supportedLevels: getSupportedThinkingLevels(model),
-		cost: model.provider === CLAUDE_CODE_PROVIDER || model.provider === CUSTOM_PROVIDER.id ? null : {
+		cost: unpricedModel(model) ? null : {
 			input: model.cost.input,
 			output: model.cost.output,
 			cacheRead: model.cost.cacheRead,
