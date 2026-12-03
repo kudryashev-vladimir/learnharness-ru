@@ -15,6 +15,11 @@
  * on-disk cache. Availability always wins: the account's `/v1/models` ids are
  * intersected with that metadata, and unknown ids fall back to conservative
  * defaults. A catalog fetch failure never empties the picker.
+ *
+ * STATE IS GLOBAL (Symbol.for key): Next route handlers can get separate
+ * module instances, so a module-local cache would let one instance fetch the
+ * catalog while another registers fallback-only models. Sharing the state on
+ * globalThis is the established repo pattern for exactly this hazard.
  */
 
 import fs from "node:fs";
@@ -53,13 +58,21 @@ interface ModelMeta {
 	cost?: { input: number; output: number; cacheRead: number; cacheWrite: number };
 }
 
-let cachedModels: readonly Model<Api>[] = [];
-let lastRefresh = 0;
-let lastKey: string | undefined;
-let inflight: Promise<boolean> | undefined;
+interface OllamaCloudState {
+	models: readonly Model<Api>[];
+	lastRefresh: number;
+	lastKey?: string;
+	inflight?: Promise<boolean>;
+	/** models.dev catalog cache (memory; the disk copy is the second tier). */
+	meta?: { at: number; models: Map<string, ModelMeta> };
+}
 
-/** models.dev catalog cache (memory + disk). */
-let metaCache: { at: number; models: Map<string, ModelMeta> } | undefined;
+const STATE_KEY = Symbol.for("lh.ollama-cloud");
+const stateGlobal = globalThis as typeof globalThis & { [STATE_KEY]?: OllamaCloudState };
+
+function state(): OllamaCloudState {
+	return (stateGlobal[STATE_KEY] ??= { models: [], lastRefresh: 0 });
+}
 
 /** The live key: env-first, exactly what pi-ai reads at request time (the
  *  auth store reflects file keys into process.env at boot). */
@@ -138,12 +151,13 @@ function writeMetaCacheFile(at: number, models: Map<string, ModelMeta>): void {
 }
 
 async function catalogMeta(fetchFn: FetchLike, force: boolean): Promise<Map<string, ModelMeta>> {
+	const current = state();
 	const now = Date.now();
-	if (!force && metaCache && now - metaCache.at < META_TTL_MS) return metaCache.models;
+	if (!force && current.meta && now - current.meta.at < META_TTL_MS) return current.meta.models;
 	if (!force) {
 		const disk = readMetaCacheFile();
 		if (disk && now - disk.at < META_TTL_MS) {
-			metaCache = disk;
+			current.meta = disk;
 			return disk.models;
 		}
 	}
@@ -154,16 +168,16 @@ async function catalogMeta(fetchFn: FetchLike, force: boolean): Promise<Map<stri
 		});
 		if (!response.ok) throw new Error(`models.dev ${response.status}`);
 		const models = parseModelsDevCatalog(await response.json());
-		metaCache = { at: now, models };
+		current.meta = { at: now, models };
 		writeMetaCacheFile(now, models);
 		return models;
 	} catch {
 		// Keep the last good metadata (memory, then disk), else fall back to
 		// the conservative defaults — never invent capabilities.
-		if (metaCache) return metaCache.models;
+		if (current.meta) return current.meta.models;
 		const disk = readMetaCacheFile();
 		if (disk) {
-			metaCache = disk;
+			current.meta = disk;
 			return disk.models;
 		}
 		return new Map();
@@ -229,11 +243,12 @@ export function buildOllamaCloudProvider(models: readonly Model<Api>[], apiKey: 
  *  by the single provider source on every `piModels()` sync. */
 export function syncOllamaCloudProvider(models: MutableModels): void {
 	const key = ollamaCloudApiKey();
-	if (!key || cachedModels.length === 0) {
+	const current = state();
+	if (!key || current.models.length === 0) {
 		models.deleteProvider(OLLAMA_CLOUD_PROVIDER.id);
 		return;
 	}
-	models.setProvider(buildOllamaCloudProvider(cachedModels, key));
+	models.setProvider(buildOllamaCloudProvider(current.models, key));
 }
 
 export function ollamaCloudAvailable(): boolean {
@@ -249,15 +264,16 @@ export async function refreshOllamaCloudModels(
 	options: { force?: boolean; fetchFn?: FetchLike; register?: boolean } = {},
 ): Promise<boolean> {
 	const key = ollamaCloudApiKey();
+	const current = state();
 	if (!key) {
-		cachedModels = [];
-		lastKey = undefined;
-		lastRefresh = 0;
+		current.models = [];
+		current.lastKey = undefined;
+		current.lastRefresh = 0;
 		if (options.register !== false) piModels();
 		return false;
 	}
-	if (!options.force && inflight) return inflight;
-	if (!options.force && key === lastKey && Date.now() - lastRefresh < REFRESH_TTL_MS) return true;
+	if (!options.force && current.inflight) return current.inflight;
+	if (!options.force && key === current.lastKey && Date.now() - current.lastRefresh < REFRESH_TTL_MS) return true;
 
 	const run = (async () => {
 		const fetchFn = options.fetchFn ?? fetch;
@@ -269,28 +285,31 @@ export async function refreshOllamaCloudModels(
 			if (!response.ok) return false;
 			const ids = parseOllamaCloudModels(await response.json());
 			const meta = await catalogMeta(fetchFn, Boolean(options.force));
-			cachedModels = mapOllamaCloudModelIds(ids, meta);
-			lastKey = key;
-			lastRefresh = Date.now();
+			const fresh = mapOllamaCloudModelIds(ids, meta);
+			const live = state();
+			live.models = fresh;
+			live.lastKey = key;
+			live.lastRefresh = Date.now();
 			if (options.register !== false) piModels();
 			return true;
 		} catch {
 			return false;
 		}
 	})();
-	inflight = run;
+	current.inflight = run;
 	try {
 		return await run;
 	} finally {
-		inflight = undefined;
+		state().inflight = undefined;
 	}
 }
 
 /** Test seam: forget the discovery and catalog caches. */
 export function resetOllamaCloudForTests(): void {
-	cachedModels = [];
-	lastRefresh = 0;
-	lastKey = undefined;
-	inflight = undefined;
-	metaCache = undefined;
+	const current = state();
+	current.models = [];
+	current.lastRefresh = 0;
+	current.lastKey = undefined;
+	current.inflight = undefined;
+	current.meta = undefined;
 }
