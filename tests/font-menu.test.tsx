@@ -62,6 +62,7 @@ describe("the curated dev-browser fallback", () => {
 		assert.ok(CURATED_FALLBACK_FONTS.includes("CMU Serif"));
 		assert.ok(CURATED_FALLBACK_FONTS.includes("Georgia"));
 		assert.ok(CURATED_FALLBACK_FONTS.includes("JetBrains Mono"), "the bundled mono is always offered");
+		assert.ok(CURATED_FALLBACK_FONTS.includes("FiraCode Nerd Font"), "the bundled nerd font is always offered");
 		// the factory family lives ONLY as the DEFAULT row — never a
 		// duplicated family row
 		assert.ok(!CURATED_FALLBACK_FONTS.includes(DEFAULT_READING_FONT));

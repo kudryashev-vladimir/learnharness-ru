@@ -117,6 +117,7 @@ export const CURATED_FALLBACK_FONTS: readonly string[] = [
 	"Arial",
 	"CMU Serif",
 	"Courier New",
+	"FiraCode Nerd Font",
 	"Georgia",
 	"Helvetica",
 	"Helvetica Neue",
