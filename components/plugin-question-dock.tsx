@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState, type RefObject } from "react";
+import { observePluginDom } from "@/components/plugin-dom-i18n";
 import type { ChatInput } from "@/src/core";
 import { pluginQuestionOccurrenceKey, type PluginQuestionSnapshot } from "@/src/core";
 import type { PluginQuestionDraft } from "./session-core";
@@ -69,6 +70,7 @@ export function PluginQuestionDockContent({ viewReader, snapshot, chatId, draft,
 		if (!mountRegistration || !editor.current) return;
 		const container = editor.current.ownerDocument.createElement("div");
 		editor.current.append(container);
+		const stopTranslation = observePluginDom(container);
 		const generation = createQuestionEditorLease({
 			props: { ...questionMountContext(snapshot, chatId, new AbortController().signal), answer: draft.answer, active: expanded && canonicalReady && ready && !reveal, onChange() {} },
 			publish: answer => { const now = current.current; if (now.registration === registration && keyOf(now.snapshot) === key && now.available) draft.answer = answer; }, changed: render, failed: () => setFailed(true),
@@ -78,7 +80,7 @@ export function PluginQuestionDockContent({ viewReader, snapshot, chatId, draft,
 		leaseKey.current = key;
 		try { Promise.resolve(mountRegistration.renderer.mountAnswerEditor(container, generation.props)).then(handle => generation.adopt(handle), () => generation.fail()); }
 		catch { generation.fail(); }
-		return () => { if (lease.current === generation) lease.current = null; generation.dispose(); container.remove(); };
+		return () => { if (lease.current === generation) lease.current = null; generation.dispose(); stopTranslation(); container.remove(); };
 	}, [key, chatId, mountRegistration]);
 	useLayoutEffect(() => {
 		if (lease.current && (leaseRegistration.current !== registration || leaseKey.current !== key || !mountRegistration)) { lease.current.dispose(); lease.current = null; }

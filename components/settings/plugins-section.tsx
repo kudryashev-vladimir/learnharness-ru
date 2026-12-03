@@ -23,7 +23,7 @@ export function PluginsSection({ onOpenSettings, origin = "community" }: { onOpe
 				<li>{t("Clone or copy the plugin into the directory below, using its plugin ID as the folder name.")}</li>
 				<li>{t("For source projects, follow the repository’s dependency setup and run")} <code>{t("npm run build")}</code>{t(". Prebuilt packages already contain")} <code>{t("dist/manifest.json")}</code> {t("and need no build.")}</li>
 				<li>{t("Refresh the list, then enable the plugin. New plugins are disabled by default.")}</li>
-				<li>Restart LearnHarness after changing loaded code. Preserve <code>{t("data/")}</code> beside <code>{t("dist/")}</code> {t("when updating.")}</li>
+				<li>{t("Restart LearnHarness after changing loaded code. Preserve")} <code>{t("data/")}</code> beside <code>{t("dist/")}</code> {t("when updating.")}</li>
 			</ol>
 		</details>
 		<div data-testid="plugin-authoring-help" className="space-y-2 border-t border-border/60 pt-3">

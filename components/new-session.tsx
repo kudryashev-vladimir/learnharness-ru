@@ -180,11 +180,11 @@ export function DraftShell({
 						<Conversation className="h-full min-w-0 flex-1" initial="instant">
 							<ConversationContent className="min-h-full gap-0 p-0">
 								<ConversationEmptyState
-									title={mode === "practice" ? "New practice session" : "New session"}
+									title={mode === "practice" ? t("New practice session") : t("New session")}
 									description={
 										mode === "practice"
-											? "Pick nodes from your knowledge graph, describe what you want to practice, or bring your own problem."
-											: "The teacher will open by probing what you already know."
+											? t("Pick nodes from your knowledge graph, describe what you want to practice, or bring your own problem.")
+											: t("The teacher will open by probing what you already know.")
 									}
 								/>
 							</ConversationContent>

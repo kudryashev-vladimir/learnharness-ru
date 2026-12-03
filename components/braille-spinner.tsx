@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { pluginT } from "@/components/plugin-i18n";
 
 /**
  * THE BRAILLE SPINNER (owner, minimal-color round): the one working-state
@@ -48,7 +49,7 @@ export function BrailleSpinner({
 			viewBox="0 0 4 8"
 			data-testid="braille-spinner"
 			role="status"
-			aria-label={label}
+			aria-label={pluginT(label)}
 			className={cn("h-3 w-auto shrink-0 text-foreground", className)}
 		>
 			{FRAMES.map((frame, k) => (

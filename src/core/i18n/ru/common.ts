@@ -35,4 +35,6 @@ export const COMMON: Readonly<Record<string, string>> = {
 	"Show more": "Показать больше",
 	"Show less": "Свернуть",
 	"update": "обновление",
+	"Working": "Работаю",
+	"Close announcement": "Закрыть объявление",
 };

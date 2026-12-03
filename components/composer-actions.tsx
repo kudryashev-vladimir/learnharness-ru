@@ -45,7 +45,7 @@ export function NodePickerControl({ count, onOpen, onClear, disabled, triggerRef
 				}
 			>
 				<DumbbellIcon aria-hidden="true" className="size-3.5 text-muted-foreground" />
-				{count > 0 ? `${count} ${count === 1 ? "node" : "nodes"} selected` : "Pick nodes"}
+				{count > 0 ? (count === 1 ? t("1 node selected") : t("{count} nodes selected", { count })) : t("Pick nodes")}
 			</button>
 			{count > 0 && (
 				<button

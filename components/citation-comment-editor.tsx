@@ -56,7 +56,7 @@ export function CitationCommentEditor({ initial, onDraftChange, onSave, onCancel
 				value={draft}
 				rows={2}
 				aria-label={t("Comment on selected text")}
-				aria-description="Enter to save the citation comment; Command/Ctrl+Enter to save and send; Shift+Enter for a new line."
+				aria-description={t("Enter to save the citation comment; Command/Ctrl+Enter to save and send; Shift+Enter for a new line.")}
 				placeholder={t("Add an optional comment...")}
 				className="field-sizing-content max-h-40 min-h-16 w-full resize-none rounded-md border bg-background px-2 py-1.5 text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
 				onChange={(event) => { setDraft(event.target.value); onDraftChange(event.target.value); }}

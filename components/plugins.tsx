@@ -6,6 +6,7 @@ import { SERVER_EVENT_TYPES, type PluginFrontendModule, type ServerEvent } from 
 import { useNotifyHub } from "@/components/server-events";
 import { PluginFrontendManager, type PluginHost, type PluginMount, type PluginSnapshot } from "@/components/plugin-manager";
 import { createPluginUiStore, PluginUiHost } from "@/components/plugin-ui-host";
+import { observePluginDom } from "@/components/plugin-dom-i18n";
 import { BUILTIN_MERMAID_LANGUAGE, reservedToolRendererNames } from "@/components/plugin-renderers";
 
 const EMPTY: PluginSnapshot = { plugins: [], codeBlocks: [], toolRenderers: [], directory: "", conflicts: [], loading: true, refreshing: false };
@@ -129,7 +130,9 @@ export function PluginMountPoint({ pluginId, mount, label }: { pluginId: string;
 	useEffect(() => {
 		setError(undefined);
 		if (!manager || !container.current) return;
-		return manager.mount(pluginId, mount, container.current, setError);
+		const cleanup = manager.mount(pluginId, mount, container.current, setError);
+		const stopTranslation = observePluginDom(container.current);
+		return () => { cleanup(); stopTranslation(); };
 	}, [manager, pluginId, mount]);
 	return <>
 		{error && <p role="alert" className="px-3 py-2 text-xs text-destructive">{label}: {error}</p>}

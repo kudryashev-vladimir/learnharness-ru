@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useLayoutEffect, useRef, useState } from "react";
+import { useT } from "@/components/i18n";
 import { HostDialog } from "@/components/host-dialog";
 import type { CloseOutcome } from "@/components/interaction-layers";
 import { Button } from "@/components/ui/button";
@@ -20,6 +21,7 @@ export function PromptSegmentDialog({ name, source, override, mode, returnFocusF
 	onDelete: () => Promise<PromptDeleteOutcome>;
 	onClose: () => void;
 }) {
+	const t = useT();
 	const editing = mode === "edit";
 	const [savedText, setSavedText] = useState(override);
 	const [text, setText] = useState(editing ? override ?? source : source);
@@ -107,8 +109,8 @@ export function PromptSegmentDialog({ name, source, override, mode, returnFocusF
 				<h2 id={titleId} className="text-sm font-semibold">{title}</h2>
 				<p id={nameId} className="mt-0.5 font-prose text-(length:--lh-prose-size) text-muted-foreground">{name}</p>
 			</div>
-			<SettingsSegmentedControl label="Prompt display" disabled={confirmDiscard}
-				options={[{ value: "markdown", label: "Markdown" }, { value: "preview", label: "Preview" }]}
+			<SettingsSegmentedControl label={t("Prompt display")} disabled={confirmDiscard}
+				options={[{ value: "markdown", label: t("Markdown") }, { value: "preview", label: t("Preview") }]}
 				value={preview ? "preview" : "markdown"} onChange={next => setPreview(next === "preview")} />
 		</header>
 		<div className="flex min-h-0 flex-1 flex-col px-4 pt-4" inert={confirmDiscard}>
@@ -117,17 +119,17 @@ export function PromptSegmentDialog({ name, source, override, mode, returnFocusF
 		<footer className="flex shrink-0 flex-col gap-2 px-4 py-3">
 			{error && <p role="alert" className="text-xs text-error">{error}</p>}
 			{confirmDiscard ? <div className="flex flex-wrap items-center justify-between gap-2">
-				<p role="status" className="text-xs">Discard unsaved changes?</p>
+				<p role="status" className="text-xs">{t("Discard unsaved changes?")}</p>
 				<div className="ml-auto flex gap-2">
-					<Button ref={keepEditing} type="button" variant="outline" size="sm" onClick={resumeEditing}>Keep editing</Button>
-					<Button type="button" variant="destructive" size="sm" onClick={onClose}>Discard changes</Button>
+					<Button ref={keepEditing} type="button" variant="outline" size="sm" onClick={resumeEditing}>{t("Keep editing")}</Button>
+					<Button type="button" variant="destructive" size="sm" onClick={onClose}>{t("Discard changes")}</Button>
 				</div>
 			</div> : <div className="flex flex-wrap items-center justify-between gap-2">
-				{editing && savedText !== null && <button type="button" className="rounded-sm border border-destructive/50 bg-destructive/10 px-3 py-1.5 text-xs text-destructive transition-colors hover:bg-destructive/20 disabled:opacity-40" disabled={busy !== null || dirty} onClick={() => void remove()}>{busy === "delete" ? "Deleting…" : "Delete override"}</button>}
+				{editing && savedText !== null && <button type="button" className="rounded-sm border border-destructive/50 bg-destructive/10 px-3 py-1.5 text-xs text-destructive transition-colors hover:bg-destructive/20 disabled:opacity-40" disabled={busy !== null || dirty} onClick={() => void remove()}>{busy === "delete" ? t("Deleting…") : t("Delete override")}</button>}
 				<div className="ml-auto flex gap-2">
-					<Button ref={closeButton} type="button" variant="ghost" size="sm" disabled={busy !== null} onClick={requestClose}>Close</Button>
+					<Button ref={closeButton} type="button" variant="ghost" size="sm" disabled={busy !== null} onClick={requestClose}>{t("Close")}</Button>
 					{editing && <Button type="button" size="sm" disabled={busy !== null || (!dirty && !activationFailed)} onClick={() => void save()}>
-						{busy === "save" ? "Saving…" : activationFailed && !dirty ? "Retry activation" : "Save and activate"}
+						{busy === "save" ? t("Saving…") : activationFailed && !dirty ? t("Retry activation") : t("Save and activate")}
 					</Button>}
 				</div>
 			</div>}

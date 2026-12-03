@@ -1157,7 +1157,7 @@ function SessionsSidebar() {
 							}}
 							className="flex items-center rounded-lg px-2.5 py-1.5 text-left text-foreground transition-colors hover:bg-accent"
 						>
-							New subfolder
+							{t("New subfolder")}
 						</button>
 						<button
 							type="button"

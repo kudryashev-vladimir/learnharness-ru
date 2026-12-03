@@ -89,6 +89,8 @@ export const CHAT: Readonly<Record<string, string>> = {
 	"Go to current step": "Перейти к текущему шагу",
 	"End {label} in {title}": "Завершить {label} в {title}",
 	"What do you want to learn?": "Что вы хотите изучить?",
+	"New practice session": "Новая практическая сессия",
+	"Pick nodes from your knowledge graph, describe what you want to practice, or bring your own problem.": "Выберите узлы в графе знаний, опишите, что хотите отработать, или предложите свою задачу.",
 	"What do you want to practice?": "Что вы хотите отработать?",
 	"Teach": "Учить",
 	"Dictate": "Диктовать",
@@ -96,4 +98,8 @@ export const CHAT: Readonly<Record<string, string>> = {
 	"Dictation failed: {error}": "Диктовка не удалась: {error}",
 	"Stop side dictation": "Остановить боковую диктовку",
 	"Dictate side question": "Продиктовать боковой вопрос",
+	"No messages yet": "Сообщений пока нет",
+	"Start a conversation to see messages here": "Начните диалог, чтобы увидеть сообщения.",
+	"Ask, answer, or steer the lesson…": "Спросите, ответьте или направьте урок…",
+	"Enter to save the citation comment; Command/Ctrl+Enter to save and send; Shift+Enter for a new line.": "Enter — сохранить комментарий; Command/Ctrl+Enter — сохранить и отправить; Shift+Enter — новая строка.",
 };

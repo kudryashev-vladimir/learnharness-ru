@@ -430,16 +430,16 @@ function ActivityBlobRow({
 		blob.process === "extraction"
 			? t("Extraction — {phase}", { phase: blob.phase ?? t("running") })
 			: blob.jobKind === "research"
-				? "Researcher"
+				? t("Researcher")
 				: blob.jobKind === "demo"
-					? "Demo builder"
+					? t("Demo builder")
 					: blob.jobKind === "visual"
-						? "Figure maker"
+						? t("Figure maker")
 						: blob.jobKind === "pdf"
-							? "PDF reader"
+							? t("PDF reader")
 							: blob.jobKind === "plugin"
-								? "Plugin worker"
-								: "Sub-agent";
+								? t("Plugin worker")
+								: t("Sub-agent");
 	return (
 		<div
 			data-testid={`activity-blob-${blob.process}`}
@@ -459,8 +459,8 @@ function ActivityBlobRow({
 							{blob.title}
 						</span>
 						{blob.activity ? (
-							<span className="block truncate text-muted-foreground" title={blob.activity}>
-								{blob.activity}
+							<span className="block truncate text-muted-foreground" title={t(blob.activity)}>
+								{t(blob.activity)}
 							</span>
 						) : (
 							<span className="block truncate text-muted-foreground/80">{label}</span>
@@ -500,7 +500,7 @@ function ActivityBlobRow({
 						</span>
 					</div>
 					<div className="flex flex-col gap-1 text-muted-foreground">
-						{blob.activity && <div className="break-words">{blob.activity}</div>}
+						{blob.activity && <div className="break-words">{t(blob.activity)}</div>}
 						<div className="flex justify-between gap-2">
 							<span>{t("Cost")}</span>
 							<span className="tabular-nums text-card-foreground">
@@ -535,7 +535,7 @@ function ActivityBlobRow({
 					</div>
 					<div className="mt-2 text-muted-foreground/80">
 					{abortState === "failed" && "Abort failed — try again"}
-					{abortState === "pending" && "Stopping…"}
+					{abortState === "pending" && t("Stopping…")}
 				</div>
 				</div>
 			)}

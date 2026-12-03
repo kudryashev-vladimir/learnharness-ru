@@ -9,6 +9,7 @@ import { PluginModelPicker, PluginThinkingPicker } from "@/components/plugin-mod
 import { PluginKnowledgePicker } from "@/components/plugin-knowledge-picker";
 import { PluginSettingsRows } from "@/components/plugin-settings-rows";
 import { pluginT } from "@/components/plugin-i18n";
+import { PluginDomScope } from "@/components/plugin-dom-i18n";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { PluginWorkerResultSurface } from "@/components/plugin-worker-result";
@@ -253,7 +254,7 @@ export function createPluginUiStore() {
 					const handle = mount(boundary.stack!.querySelector<HTMLElement>("[data-session-surface-mounts]")!, props, options,
 						(props, runtime) => <PluginSurface pluginId={pluginId} title={pluginT(props.title)} background={props.background} onClose={props.onClose} runtime={runtime} boundary={boundary}
 							opener={opener instanceof HTMLElement ? opener : null}>
-							<PluginContent content={props.content} runtime={runtime} className="h-full w-full" />
+							<PluginDomScope className="contents"><PluginContent content={props.content} runtime={runtime} className="h-full w-full" /></PluginDomScope>
 						</PluginSurface>, boundary.signal, true, validateSurfaceBackground);
 					return handle;
 				},
@@ -355,7 +356,7 @@ function PluginDialog({ title, content, onClose, runtime, opener }: PluginDialog
 		backdropProps={{ className: "fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm" }}
 		frame={<div data-plugin-ui-dialog="" tabIndex={-1} className="relative mx-4 flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-xl border bg-card shadow-lg outline-none" />}>
 		<div data-plugin-ui-dialog-scroll="" className="min-h-0 overflow-y-auto p-5">
-			<PluginContent content={content} runtime={runtime} />
+			<PluginDomScope><PluginContent content={content} runtime={runtime} /></PluginDomScope>
 		</div>
 		<button type="button" aria-label={t("Close dialog")} title={t("Close")} onClick={close}
 			className="absolute right-2 top-2 z-10 size-7 rounded-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground">

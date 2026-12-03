@@ -77,4 +77,11 @@ export const GRAPH: Readonly<Record<string, string>> = {
 	"Also delete the {count} selected sessions": "Также удалить {count} выбранную сессию|Также удалить {count} выбранные сессии|Также удалить {count} выбранных сессий",
 	"Extracting…": "Извлечение…",
 	"Extract files…": "Извлечь файлы…",
+	"Graph filtered by folder": "Граф отфильтрован по папке",
+	"Show folders": "Показать папки",
+	"Show all": "Показать все",
+	"No folders contain graph material yet.": "Пока нет папок с материалами графа.",
+	"Folder filter": "Фильтр по папкам",
+	"Folder filter: {name}": "Фильтр по папкам: {name}",
+	"Folder filter: {count} selected": "Фильтр по папкам: выбрано {count}",
 };

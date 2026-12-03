@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type RefObject } from "react";
+import { observePluginDom } from "@/components/plugin-dom-i18n";
 import { freezePluginQuestionValue, clonePluginQuestionJson, type PluginQuestionMountContext, type PluginQuestionAnswer, type PluginQuestionSnapshot, type PluginQuestionGradingOutcome } from "@/src/core";
 import type { PluginCleanup } from "@/src/core";
 import type { QuestionRendererRegistration } from "./plugin-manager";
@@ -25,6 +26,7 @@ export function PluginQuestionPresentation({ snapshot, chatId, registration, ans
 		const controller = new AbortController();
 		const container = root.current.ownerDocument.createElement("div");
 		root.current.append(container);
+		const stopTranslation = observePluginDom(container);
 		// All slots belong to this mount generation. Late callbacks and async
 		// cleanup can only mutate detached children, never a replacement's UI.
 		const headerContainer = answer && headerRoot?.current ? container.ownerDocument.createElement("span") : undefined;
@@ -40,6 +42,7 @@ export function PluginQuestionPresentation({ snapshot, chatId, registration, ans
 			controller.abort();
 			const value = cleanup; cleanup = undefined;
 			dispose(value);
+			stopTranslation();
 			container.remove(); headerContainer?.remove(); footerContainer?.remove();
 		};
 		const fail = () => {

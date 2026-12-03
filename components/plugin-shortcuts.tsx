@@ -40,9 +40,15 @@ export function usePluginShortcutPage(pathname: string, read: () => PluginPageAc
 	const latest = useRef(read); latest.current = read;
 	useLayoutEffect(() => manager?.registerShortcutPage(pathname, () => latest.current()), [manager, pathname]);
 }
-export function pluginShortcutScopeLabel(candidate: PluginShortcutCandidate): string {
+export function pluginShortcutScopeLabel(
+	candidate: PluginShortcutCandidate,
+	tr: (text: string, vars?: Record<string, string | number>) => string = text => text,
+): string {
 	const scope = candidate.shortcut.scope;
-	return scope === "app" ? "App-wide" : [...(scope.sessions ?? []).map(kind => kind === "teaching" ? "Teaching" : "Practice"), ...(scope.views?.length ? [`Views: ${scope.views.join(", ")}`] : [])].join(" · ");
+	if (scope === "app") return tr("App-wide");
+	const sessions = (scope.sessions ?? []).map(kind => tr(kind === "teaching" ? "Teaching" : "Practice"));
+	const views = scope.views?.length ? [tr("Views: {list}", { list: scope.views.join(", ") })] : [];
+	return [...sessions, ...views].join(" · ");
 }
 
 /** Window-bubble fallback only; never an independent low-level plugin listener. */

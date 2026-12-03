@@ -1,6 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, type RefObject } from "react";
+import { pluginT } from "@/components/plugin-i18n";
 import { HostMarkdown } from "@/components/host-markdown";
 import { cn } from "@/lib/utils";
 
@@ -57,7 +58,7 @@ export function PromptText({ text, preview, fieldRef, onChange, busy }: {
 				/>
 			</div>
 		</div>
-		{preview && <div className="h-full overflow-auto p-4" tabIndex={0} aria-label="Rendered Markdown">
+		{preview && <div className="h-full overflow-auto p-4" tabIndex={0} aria-label={pluginT("Rendered Markdown")}>
 			<HostMarkdown text={text} />
 		</div>}
 	</div>;
