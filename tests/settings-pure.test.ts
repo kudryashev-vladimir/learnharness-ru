@@ -276,6 +276,7 @@ describe("classifyKeys — the Keys section's two-group projection", () => {
 		{ id: "groq", envVar: "GROQ_API_KEY", label: "Groq" },
 		{ id: "deepseek", envVar: "DEEPSEEK_API_KEY", label: "DeepSeek" },
 		{ id: "openrouter", envVar: "OPENROUTER_API_KEY", label: "OpenRouter" },
+		{ id: "ollama-cloud", envVar: "OLLAMA_CLOUD_API_KEY", label: "Ollama Cloud" },
 	];
 
 	it("OpenRouter is UN-pinned (wave-5 owner ruling): no row when absent, a row when stored", () => {
@@ -297,6 +298,14 @@ describe("classifyKeys — the Keys section's two-group projection", () => {
 		assert.ok(out.addable.some((p) => p.id === "deepseek"));
 	});
 
+	it("a non-builtin provider key is addable, then a provider row once stored", () => {
+		const none = classifyKeys([], providers);
+		assert.ok(none.addable.some((p) => p.id === "ollama-cloud"), "the Add dropdown offers Ollama Cloud");
+		const stored = classifyKeys([synth("OLLAMA_CLOUD_API_KEY", true)], providers);
+		assert.equal(stored.providerRows[0]?.id, "OLLAMA_CLOUD_API_KEY");
+		assert.ok(!stored.addable.some((p) => p.id === "ollama-cloud"));
+	});
+
 	it("curated tool ids always render (synthesized when absent)", () => {
 		const out = classifyKeys([synth("DEEPGRAM_API_KEY", true)], undefined);
 		assert.deepEqual(out.toolRows.map((r) => r.id), [
@@ -306,7 +315,6 @@ describe("classifyKeys — the Keys section's two-group projection", () => {
 			"EXA_API_KEY",
 			"FIRECRAWL_API_KEY",
 			"OLLAMA_API_KEY",
-			"OLLAMA_CLOUD_API_KEY",
 		]);
 		assert.ok(out.toolRows[0]!.present);
 		assert.ok(!out.toolRows[1]!.present);

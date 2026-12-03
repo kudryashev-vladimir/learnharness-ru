@@ -66,12 +66,6 @@ export const AUTH_KEYS: readonly AuthKeyInfo[] = [
 		description: "Hosted web search at ollama.com — requires an Ollama API key. Setting it activates search, not local models.",
 		docsUrl: "https://ollama.com/settings/keys",
 	},
-	{
-		id: "OLLAMA_CLOUD_API_KEY",
-		label: "Ollama Cloud",
-		description: "Cloud models at ollama.com — requires an Ollama API key. Setting it enables the Ollama Cloud provider in the model picker.",
-		docsUrl: "https://ollama.com/settings/keys",
-	},
 ] as const;
 
 const AUTH_KEY_IDS: ReadonlySet<string> = new Set(AUTH_KEYS.map((k) => k.id));
@@ -173,6 +167,19 @@ export const OLLAMA_CLOUD_PROVIDER = {
 	baseUrl: "https://ollama.com/v1",
 } as const;
 
+/** Provider keys that are NOT pi-ai built-ins and NOT "tools": they stay out
+ *  of AUTH_KEYS (whose ids are always synthesized as tool rows) so the Keys
+ *  page offers them in the Add-provider dropdown and surfaces them as
+ *  provider rows once stored. */
+export const EXTRA_PROVIDER_KEY_INFO: Readonly<Record<string, AuthKeyInfo>> = {
+	OLLAMA_CLOUD_API_KEY: {
+		id: "OLLAMA_CLOUD_API_KEY",
+		label: "Ollama Cloud",
+		description: "Cloud models at ollama.com — requires an Ollama API key. Setting it enables the Ollama Cloud provider in the model picker.",
+		docsUrl: "https://ollama.com/settings/keys",
+	},
+};
+
 /** Every distinct env var a model-provider key rides in (the write side's
  *  writability check — see isProviderEnvVar below; also drives which
  *  PRESENT provider vars surface as status rows). */
@@ -214,7 +221,6 @@ export function validateKeyShape(id: string, rawValue: string): KeyShapeResult {
 			return nonEmpty(20);
 		case "EXA_API_KEY":
 		case "OLLAMA_API_KEY":
-		case "OLLAMA_CLOUD_API_KEY":
 			// No documented key prefix: use the provider-key paste guard.
 			return nonEmpty(12);
 		case "FIRECRAWL_API_KEY":
