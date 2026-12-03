@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import localFont from "next/font/local";
 import { JetBrains_Mono, Source_Sans_3 } from "next/font/google";
 import { connection } from "next/server";
 import "katex/dist/katex.min.css";
@@ -17,6 +18,16 @@ import { htmlLangFor, resolveSettings } from "@/src/core";
 // Serif (the bundled lh-cmu @font-face in globals.css — no CDN).
 const ui = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains" });
 const prose = Source_Sans_3({ subsets: ["latin"], variable: "--font-sans3" });
+// LOCAL RU: FiraCode Nerd Font ships with the app (OFL) so the reading-font
+// picker can offer it without a system install. Regular + Bold cover prose.
+const firacode = localFont({
+	src: [
+		{ path: "./fonts/FiraCodeNerdFont-Regular.ttf", weight: "400", style: "normal" },
+		{ path: "./fonts/FiraCodeNerdFont-Bold.ttf", weight: "700", style: "normal" },
+	],
+	variable: "--font-firacode",
+	display: "swap",
+});
 
 export const metadata: Metadata = {
 	title: "Learning Harness",
@@ -37,7 +48,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 	return (
 		<html
 			lang={htmlLangFor(language)}
-			className={`${theme.mode} ${ui.variable} ${prose.variable}`}
+			className={`${theme.mode} ${ui.variable} ${prose.variable} ${firacode.variable}`}
 			style={vars as React.CSSProperties}
 			suppressHydrationWarning
 		>
