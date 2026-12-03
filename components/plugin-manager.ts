@@ -3,6 +3,7 @@ import type {
 	PluginNotification, PluginView, ServerEvent, PluginCodeBlockRenderer, PluginToolRenderer,
 	PluginActionContext, PluginActionPlacement, PluginSettingsRegistration, PluginPageActionContext, PluginActionShortcut,
 } from "@/src/core";
+import { pluginT } from "@/components/plugin-i18n";
 
 import { preparePluginShortcut, copyPluginSubmissionTarget, preparePluginSubmissionInterceptor, type PluginSubmissionInterceptor, type PluginSubmissionTarget } from "../src/core/index.ts";
 import { orderSubmissionInterceptors, type SubmissionInterceptorRegistration } from "./plugin-submission-runner.ts";
@@ -358,6 +359,7 @@ export class PluginFrontendManager {
 		let ui: import("@/src/core/plugin-ui").PluginUi | undefined;
 		const context: PluginFrontendContext = {
 			manifest, signal: life.controller.signal,
+			t: pluginT,
 			cleanup: cleanup => { this.addCleanup(life, cleanup); },
 			registerView: view => register(life.views, view, "mount"),
 			registerAction: action => register(life.actions, action, "run"),

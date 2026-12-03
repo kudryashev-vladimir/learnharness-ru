@@ -11,10 +11,11 @@ const ratingOptions = label => {
   } };
 };
 const message = error => error instanceof Error ? error.message : String(error);
+let t = text => text;
 const el = (tag, className, text) => {
   const node = document.createElement(tag);
   if (className) node.className = className;
-  if (text !== undefined) node.textContent = text;
+  if (text !== undefined) node.textContent = t(text);
   return node;
 };
 const interval = ms => {
@@ -39,6 +40,7 @@ function lifetime(...parents) {
 }
 
 export function createReviewController({ ctx, signal, button, markdown, onRated }) {
+  t = typeof ctx.t === 'function' ? ctx.t : text => text;
   const owner = lifetime(signal, ctx.signal);
   let active = null;
   const dispose = () => { owner.abort(); active?.close(); };
@@ -70,7 +72,7 @@ export function createReviewController({ ctx, signal, button, markdown, onRated 
       const stage = el("div", "fc-review-stage"), title = el("h2", "fc-review-title");
       stage.tabIndex = -1;
       stage.setAttribute("role", "group");
-      stage.setAttribute("aria-label", practice ? "Flashcard practice" : "Flashcard review");
+      stage.setAttribute("aria-label", practice ? t("Flashcard practice") : t("Flashcard review"));
       stage.setAttribute("data-plugin-initial-focus", "");
       title.hidden = true;
       const card = el("div", "fc-review-card"), footer = el("div", "fc-review-footer"), bottom = el("div", "fc-review-bottom");

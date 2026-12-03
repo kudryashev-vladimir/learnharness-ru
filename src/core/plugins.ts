@@ -275,6 +275,9 @@ export interface PluginToolRenderer {
  * subscriptions and UI expire with this activation; backend work is server-owned. */
 export interface PluginFrontendContext {
 	readonly manifest: PluginManifest;
+	/** Translate host UI copy into the current app language (English fallback).
+	 *  Plugin bundles have no i18n dependency; use this for learner-facing text. */
+	readonly t: (text: string, vars?: Record<string, string | number>) => string;
 	/** Aborted when this window's activation ends. Use shorter per-mount signals
 	 * for view widgets and cooperative async work. */
 	readonly signal: AbortSignal;

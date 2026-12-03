@@ -8,6 +8,7 @@ import { PluginComposer, PluginDictation, PluginStandardComposer } from "@/compo
 import { PluginModelPicker, PluginThinkingPicker } from "@/components/plugin-model-picker";
 import { PluginKnowledgePicker } from "@/components/plugin-knowledge-picker";
 import { PluginSettingsRows } from "@/components/plugin-settings-rows";
+import { pluginT } from "@/components/plugin-i18n";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { PluginWorkerResultSurface } from "@/components/plugin-worker-result";
@@ -199,17 +200,17 @@ export function createPluginUiStore() {
 					};
 				},
 				mountButton: (target, props, options) => mount(target, props, options, (props, runtime) => <Button type="button"
-					variant={props.variant} colors={props.colors} size={props.size} disabled={props.disabled} title={props.title}
-					aria-label={props.iconOnly ? props.label : undefined} onClick={() => invoke(props.onClick, runtime.report)}>
+					variant={props.variant} colors={props.colors} size={props.size} disabled={props.disabled} title={props.title ? pluginT(props.title) : undefined}
+					aria-label={props.iconOnly ? pluginT(props.label) : undefined} onClick={() => invoke(props.onClick, runtime.report)}>
 					{props.icon && <span data-slot="button-icon" aria-hidden="true" className="inline-flex shrink-0 items-center justify-center" dangerouslySetInnerHTML={{ __html: props.icon }} />}
-					{!props.iconOnly && props.label}
+					{!props.iconOnly && pluginT(props.label)}
 				</Button>, undefined, false, validateButton),
-				mountBadge: (target, props, options) => mount(target, props, options, props => <StatusBadge {...props} />, undefined, false, validateBadge),
+				mountBadge: (target, props, options) => mount(target, props, options, props => <StatusBadge {...props} text={pluginT(props.text)} />, undefined, false, validateBadge),
 				mountSettingsRows: (target, props, options) => mount(target, props, options, (schema, runtime) => <PluginSettingsRows schema={schema} onError={runtime.report} />),
 				mountMarkdown: (target, props, options) => mount(target, props, options, props => <HostMarkdown text={props.text} />),
 				mountTree: (target, tree, options) => mount(target, tree, options, (tree, runtime) => <PluginTree {...tree} signal={runtime.signal} onError={runtime.report}
 					renderContent={content => <PluginContent content={content} runtime={runtime} />} />, undefined, false, validatePluginTree, ["cells"]),
-				mountWorkerResult: (target, props, options) => mount(target, props, options, (props, runtime) => <PluginWorkerResultSurface label={props.label} status={props.status} text={props.text} presentation={props.presentation}>
+				mountWorkerResult: (target, props, options) => mount(target, props, options, (props, runtime) => <PluginWorkerResultSurface label={pluginT(props.label)} status={props.status} text={props.text} presentation={props.presentation}>
 					{props.content && <PluginContent content={props.content} runtime={runtime} />}
 				</PluginWorkerResultSurface>),
 				openMenu: (anchor, props, options) => {
@@ -250,7 +251,7 @@ export function createPluginUiStore() {
 					const boundary = requireSurfaceBoundary(explicitOptions ? targetOrProps as PluginSurfaceTarget : findCurrentSurfaceBoundary(document)?.target);
 					const opener = boundary.body.ownerDocument.activeElement;
 					const handle = mount(boundary.stack!.querySelector<HTMLElement>("[data-session-surface-mounts]")!, props, options,
-						(props, runtime) => <PluginSurface pluginId={pluginId} title={props.title} background={props.background} onClose={props.onClose} runtime={runtime} boundary={boundary}
+						(props, runtime) => <PluginSurface pluginId={pluginId} title={pluginT(props.title)} background={props.background} onClose={props.onClose} runtime={runtime} boundary={boundary}
 							opener={opener instanceof HTMLElement ? opener : null}>
 							<PluginContent content={props.content} runtime={runtime} className="h-full w-full" />
 						</PluginSurface>, boundary.signal, true, validateSurfaceBackground);
@@ -301,11 +302,11 @@ function PluginMenu({ anchor, items, label, preferredSide = "down", closeMenu, r
 		return () => document.removeEventListener("pointerdown", pointer);
 	});
 	return <MenuShell anchorRef={anchorRef} testid="plugin-menu" onClose={close} preferredSide={preferredSide} menuClass="flex w-56 flex-col gap-0.5 rounded-xl border bg-card p-2 text-xs shadow-xl">
-		<div ref={root} role="menu" aria-label={label}>{items.map((item) => <button type="button" role="menuitem" key={item.key} disabled={item.disabled}
+		<div ref={root} role="menu" aria-label={label ? pluginT(label) : undefined}>{items.map((item) => <button type="button" role="menuitem" key={item.key} disabled={item.disabled}
 			className="flex w-full rounded-lg px-2 py-1.5 text-left text-card-foreground transition-colors hover:bg-muted disabled:opacity-40"
 			onClick={() => {
 				try { void Promise.resolve(item.onSelect()).then(() => close()).catch(runtime.report); } catch (error) { runtime.report(error); }
-			}}>{item.label}</button>)}</div>
+			}}>{pluginT(item.label)}</button>)}</div>
 	</MenuShell>;
 }
 
@@ -350,7 +351,7 @@ function PluginDialog({ title, content, onClose, runtime, opener }: PluginDialog
 		runtime.dispose();
 		return "closed";
 	};
-	return <HostDialog open onClose={close} ownerId={ownerId.current} aria-label={title}
+	return <HostDialog open onClose={close} ownerId={ownerId.current} aria-label={pluginT(title)}
 		backdropProps={{ className: "fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm" }}
 		frame={<div data-plugin-ui-dialog="" tabIndex={-1} className="relative mx-4 flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-xl border bg-card shadow-lg outline-none" />}>
 		<div data-plugin-ui-dialog-scroll="" className="min-h-0 overflow-y-auto p-5">

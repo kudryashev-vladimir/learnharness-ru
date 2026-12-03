@@ -3,8 +3,12 @@
 import { useRef, useState } from "react";
 import type { PluginSettingsRow, PluginSettingsSchema } from "@/src/core";
 import { CommitInput, SettingsRow, SettingsSlider, ThinSelect, Toggle } from "@/components/settings/controls";
+import { useT } from "@/components/i18n";
 
 function SchemaRow({ row, onError }: { row: PluginSettingsRow; onError?: (error: unknown) => void }) {
+	const t = useT();
+	const label = t(row.label);
+	const description = row.description ? t(row.description) : undefined;
 	const [error, setError] = useState<string>();
 	const [pending, setPending] = useState(false);
 	const changing = useRef(false);
@@ -18,7 +22,7 @@ function SchemaRow({ row, onError }: { row: PluginSettingsRow; onError?: (error:
 			if (typeof value === "number" && (!Number.isFinite(value) ||
 				("min" in row && row.min !== undefined && value < row.min) ||
 				("max" in row && row.max !== undefined && value > row.max))) {
-				setError("Value is outside the allowed range."); return false;
+				setError(t("Value is outside the allowed range.")); return false;
 			}
 			setError(undefined);
 			changing.current = true;
@@ -39,17 +43,17 @@ function SchemaRow({ row, onError }: { row: PluginSettingsRow; onError?: (error:
 	const disabled = row.disabled || pending;
 	let control;
 	switch (row.type) {
-		case "toggle": control = <Toggle label={row.label} checked={row.value} disabled={disabled} onChange={(value) => { void change(value); }} />; break;
-		case "dropdown": control = <ThinSelect ariaLabel={row.label} value={row.value} disabled={disabled} onChange={(value) => { void change(value); }}>
-			{row.options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+		case "toggle": control = <Toggle label={label} checked={row.value} disabled={disabled} onChange={(value) => { void change(value); }} />; break;
+		case "dropdown": control = <ThinSelect ariaLabel={label} value={row.value} disabled={disabled} onChange={(value) => { void change(value); }}>
+			{row.options.map((option) => <option key={option.value} value={option.value}>{t(option.label)}</option>)}
 		</ThinSelect>; break;
-		case "slider": control = <SettingsSlider label={row.label} showLabel={false} value={row.value} min={row.min} max={row.max} step={row.step} disabled={disabled} onChange={(value) => { void change(value); }} />; break;
-		case "number": control = <CommitInput ariaLabel={row.label} type="number" value={String(row.value)} min={row.min} max={row.max} step={row.step} disabled={disabled} onCommit={(value) => change(value.trim() ? Number(value) : NaN)} />; break;
-		case "text": control = <CommitInput ariaLabel={row.label} value={row.value} disabled={disabled} onCommit={(value) => change(value)} />; break;
+		case "slider": control = <SettingsSlider label={label} showLabel={false} value={row.value} min={row.min} max={row.max} step={row.step} disabled={disabled} onChange={(value) => { void change(value); }} />; break;
+		case "number": control = <CommitInput ariaLabel={label} type="number" value={String(row.value)} min={row.min} max={row.max} step={row.step} disabled={disabled} onCommit={(value) => change(value.trim() ? Number(value) : NaN)} />; break;
+		case "text": control = <CommitInput ariaLabel={label} value={row.value} disabled={disabled} onCommit={(value) => change(value)} />; break;
 	}
 	return <div data-plugin-setting={row.key}>
-		<SettingsRow label={row.label} hint={row.description} dimmed={disabled}>{control}</SettingsRow>
-		{error && <p role="alert" className="text-xs text-destructive">{error}</p>}
+		<SettingsRow label={label} hint={description} dimmed={disabled}>{control}</SettingsRow>
+		{error && <p role="alert" className="text-xs text-destructive">{t(error)}</p>}
 	</div>;
 }
 
