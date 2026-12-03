@@ -1,5 +1,7 @@
 # Documentation
 
+<p align="center">English</p>
+
 ## User guides
 
 - [Getting started](getting-started.md) — connections, models, sessions, dictation, files, and notes imports.
