@@ -10,7 +10,7 @@ import { useT } from "@/components/i18n";
 export function PluginSettingsPage({ plugin }: { plugin: FrontendPlugin }) {
 	const t = useT();
 	const { info, settings } = plugin;
-	const name = info.manifest?.name ?? info.id;
+	const name = t(info.manifest?.name ?? info.id);
 	return <SettingsSection title={name} testid={`section-plugin-${info.id}`}>
 		{plugin.error && <p role="alert" className="break-words text-xs text-destructive">{plugin.error}</p>}
 		{plugin.phase === "loading" ? <p role="status" className="text-xs text-muted-foreground">{t("Loading plugin settings…")}</p>
