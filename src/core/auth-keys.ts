@@ -66,6 +66,12 @@ export const AUTH_KEYS: readonly AuthKeyInfo[] = [
 		description: "Hosted web search at ollama.com — requires an Ollama API key. Setting it activates search, not local models.",
 		docsUrl: "https://ollama.com/settings/keys",
 	},
+	{
+		id: "OLLAMA_CLOUD_API_KEY",
+		label: "Ollama Cloud",
+		description: "Cloud models at ollama.com — requires an Ollama API key. Setting it enables the Ollama Cloud provider in the model picker.",
+		docsUrl: "https://ollama.com/settings/keys",
+	},
 ] as const;
 
 const AUTH_KEY_IDS: ReadonlySet<string> = new Set(AUTH_KEYS.map((k) => k.id));
@@ -154,6 +160,19 @@ export const CUSTOM_PROVIDER = {
 	label: "Custom endpoint",
 } as const;
 
+/**
+ * OLLAMA CLOUD (localization fork, 2026-12-04): the hosted Ollama API is
+ * OpenAI-compatible (base https://ollama.com/v1, bearer key), so the server
+ * registers it into pi-ai at runtime like the custom endpoint. NOT part of
+ * AUTH_PROVIDER_KEYS — that table is test-pinned to pi-ai's built-ins.
+ */
+export const OLLAMA_CLOUD_PROVIDER = {
+	id: "ollama-cloud",
+	envVar: "OLLAMA_CLOUD_API_KEY",
+	label: "Ollama Cloud",
+	baseUrl: "https://ollama.com/v1",
+} as const;
+
 /** Every distinct env var a model-provider key rides in (the write side's
  *  writability check — see isProviderEnvVar below; also drives which
  *  PRESENT provider vars surface as status rows). */
@@ -195,6 +214,7 @@ export function validateKeyShape(id: string, rawValue: string): KeyShapeResult {
 			return nonEmpty(20);
 		case "EXA_API_KEY":
 		case "OLLAMA_API_KEY":
+		case "OLLAMA_CLOUD_API_KEY":
 			// No documented key prefix: use the provider-key paste guard.
 			return nonEmpty(12);
 		case "FIRECRAWL_API_KEY":

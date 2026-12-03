@@ -1,4 +1,4 @@
-import { modelCatalog, refreshConnectionCatalog, refreshModelCatalog } from "@/src/server";
+import { modelCatalog, refreshConnectionCatalog, refreshModelCatalog, refreshOllamaCloudModels } from "@/src/server";
 import type { ModelCatalogRefreshResponse } from "@/src/core";
 
 const headers = { "Cache-Control": "no-store" };
@@ -10,6 +10,7 @@ const headers = { "Cache-Control": "no-store" };
  * metadata; the existing connection catalogs still refresh independently.
  */
 export async function GET() {
+	await refreshOllamaCloudModels();
 	await refreshConnectionCatalog();
 	return Response.json(modelCatalog(), { headers });
 }
@@ -19,5 +20,6 @@ export async function POST() {
 	let outcome;
 	try { outcome = await refreshModelCatalog(); }
 	catch { return Response.json({ error: "Model catalog refresh failed" }, { status: 502, headers }); }
+	await refreshOllamaCloudModels({ force: true });
 	return Response.json({ outcome, catalog: modelCatalog() } satisfies ModelCatalogRefreshResponse, { headers });
 }
