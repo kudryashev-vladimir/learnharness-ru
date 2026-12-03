@@ -620,8 +620,8 @@ function installMenu() {
 			label: app.name,
 			submenu: [
 				{ role: "about" },
-				// Manual checks report their result in Settings → General.
-				{ label: "Check for Updates…", click: () => checkForUpdatesFromMenu() },
+				// LOCAL BUILD (learnharness-ru): no update item — upstream
+				// releases must not replace this localized build.
 				{ type: "separator" },
 				{ role: "hide" },
 				{ role: "hideOthers" },
@@ -773,11 +773,12 @@ async function main() {
 
 	installMenu();
 
-	// Auto-update (Wave C): wire the updater before the window so the
-	// banner channel is live from first paint; the first check and the 24h
-	// interval fire after it below. setupAutoUpdater's contract: failures
-	// are log lines — this can never block boot.
-	setupAutoUpdater();
+	// LOCAL BUILD (learnharness-ru): upstream auto-updates are intentionally
+	// disabled. This build is a fixed 0.7.0 base we localize and extend
+	// ourselves; letting electron-updater run would silently replace it with
+	// an upstream release on quit. The updater code stays in place for
+	// reference, but it is never initialized.
+	reportUpdateStatus("disabled");
 	// Same sender rule as lh:update:get/check. ipcMain.on has no reply channel,
 	// so an untrusted request is dropped and logged.
 	ipcMain.on("lh:update-install", (event) => {
