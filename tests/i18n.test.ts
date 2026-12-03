@@ -77,6 +77,11 @@ describe("app-language registry", () => {
 		// Missing key: the English source, never an empty string.
 		assert.equal(translate("ru", "Not a real string in this app"), "Not a real string in this app");
 		assert.equal(translate("ru", "Version {version}", { version: "1.2.3" }), "Версия 1.2.3");
+		// Russian plural forms: one|few|many selected by Intl.PluralRules.
+		assert.equal(translate("ru", "{count} sources", { count: 1 }), "1 источник");
+		assert.equal(translate("ru", "{count} sources", { count: 2 }), "2 источника");
+		assert.equal(translate("ru", "{count} sources", { count: 5 }), "5 источников");
+		assert.equal(translate("ru", "{count} sources", { count: 21 }), "21 источник");
 		// Unknown placeholder survives verbatim — a visible {name} beats "undefined".
 		assert.equal(interpolate("{a} and {b}", { a: "x" }), "x and {b}");
 		assert.equal(pickLocalized("ru", "English", "Русский"), "Русский");
@@ -102,7 +107,7 @@ describe("Russian dictionary", () => {
 	it("keeps every {placeholder} of the English source", () => {
 		for (const [surface, entries] of SURFACES) {
 			for (const [key, value] of Object.entries(entries)) {
-				const placeholders = (text: string) => [...text.matchAll(/\{([a-zA-Z0-9_]+)\}/g)].map((m) => m[1]).sort();
+				const placeholders = (text: string) => [...new Set([...text.matchAll(/\{([a-zA-Z0-9_]+)\}/g)].map((m) => m[1]))].sort();
 				assert.deepEqual(placeholders(value), placeholders(key), surface + " changed placeholders for " + JSON.stringify(key));
 			}
 		}

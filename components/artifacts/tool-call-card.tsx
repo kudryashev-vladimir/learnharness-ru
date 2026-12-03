@@ -53,7 +53,7 @@ function outputText(output: unknown, t: (text: string, vars?: Record<string, str
 		const o = output as { text?: unknown; images?: unknown[] };
 		const text = typeof o.text === "string" ? o.text : null;
 		const n = Array.isArray(o.images) ? o.images.length : 0;
-		return n > 0 ? `${text ?? ""}\n[${t("{count} images attached to the model", { count: n })}]`.trim() : text;
+		return n > 0 ? `${text ?? ""}\n[${n === 1 ? t("1 image attached to the model") : t("{count} images attached to the model", { count: n })}]`.trim() : text;
 	}
 	try {
 		return JSON.stringify(output, null, 2);

@@ -95,13 +95,30 @@ export function interpolate(template: string, vars?: TranslateVars): string {
 	);
 }
 
+/** Russian needs three forms for a counted noun (1 источник, 2 источника,
+ *  5 источников). A count-dependent translation is written
+ *  `one|few|many` (optionally a fourth `other`); a single-form entry is used
+ *  as-is. The English source never contains `|`, so the source language keeps
+ *  its byte-identical path. */
+function selectPluralForm(language: AppLanguage, template: string, count: number): string {
+	const parts = template.split("|").map((part) => part.trim());
+	if (parts.length < 2) return template;
+	const category = new Intl.PluralRules(language).select(count);
+	if (category === "one") return parts[0] ?? parts[parts.length - 1]!;
+	if (category === "few") return parts[1] ?? parts[parts.length - 1]!;
+	if (category === "many") return parts[2] ?? parts[parts.length - 1]!;
+	return parts[3] ?? parts[parts.length - 1]!;
+}
+
 /** THE translation seam: English in, the current language out. A missing or
  *  empty entry falls back to the English source (interpolated), so a
  *  translation that lags behind the source can never break a screen. */
 export function translate(language: AppLanguage, text: string, vars?: TranslateVars): string {
 	if (language === DEFAULT_APP_LANGUAGE) return interpolate(text, vars);
 	const entry = DICTIONARIES[language]?.[text];
-	return interpolate(entry && entry.trim() ? entry : text, vars);
+	const template = entry && entry.trim() ? entry : text;
+	const resolved = vars && typeof vars.count === "number" ? selectPluralForm(language, template, vars.count) : template;
+	return interpolate(resolved, vars);
 }
 
 /** Two-way helper for label pairs authored as data (a menu's rows, a fixed

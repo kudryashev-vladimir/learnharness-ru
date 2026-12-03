@@ -29,6 +29,6 @@ export const QUESTION: Readonly<Record<string, string>> = {
 	"YOUR THINKING": "ВАШИ РАССУЖДЕНИЯ",
 	"— skipped": "— пропущено",
 	"1 strand": "1 нить",
-	"{count} strands": "{count} нитей",
+	"{count} strands": "{count} нить|{count} нити|{count} нитей",
 	"Answer": "Ответ",
 };

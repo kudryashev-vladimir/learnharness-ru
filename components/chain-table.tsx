@@ -587,7 +587,7 @@ export function ChainTableBody({
 					>
 						<span data-testid="chain-selected-summary" className="text-xs font-medium">
 							{selectMode ? <>{selection.size} {selection.size === 1 ? "node" : "nodes"} → {derived.length} {derived.length === 1 ? "chain" : "chains"}</>
-								: <>{selectedSources.size === 1 ? t("1 source") : t("{count} sources", { count: selectedSources.size })}{fullySelectedFolders.size > 0 && t(" · {count} folders", { count: fullySelectedFolders.size })}</>}
+								: <>{selectedSources.size === 1 ? t("1 source") : t("{count} sources", { count: selectedSources.size })}{fullySelectedFolders.size > 0 && (fullySelectedFolders.size === 1 ? t(" · 1 folder") : t(" · {count} folders", { count: fullySelectedFolders.size }))}</>}
 						</span>
 						<button
 							type="button"

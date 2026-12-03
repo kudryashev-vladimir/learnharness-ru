@@ -46,7 +46,7 @@ export const SIDEBAR: Readonly<Record<string, string>> = {
 	"tok uncovered": "токенов не покрыто",
 	"— restart to finish installing.": "— перезапустите, чтобы завершить установку.",
 	"1 message unextracted": "1 сообщение не извлечено",
-	"{count} messages unextracted": "{count} сообщений не извлечено",
+	"{count} messages unextracted": "{count} сообщение не извлечено|{count} сообщения не извлечено|{count} сообщений не извлечено",
 	"{tokens} tokens": "{tokens} токенов",
 	"Extraction — {phase}": "Извлечение — {phase}",
 	"running": "выполняется",

@@ -83,7 +83,7 @@ export const CHAT: Readonly<Record<string, string>> = {
 	"Why: ": "Почему: ",
 	"Something went wrong:": "Что-то пошло не так:",
 	"1 step": "1 шаг",
-	"{count} steps": "{count} шагов",
+	"{count} steps": "{count} шаг|{count} шага|{count} шагов",
 	"LearnHarness {version} is ready": "LearnHarness {version} готов",
 	"Could not sync the saved session.": "Не удалось синхронизировать сохранённую сессию.",
 	"Go to current step": "Перейти к текущему шагу",
